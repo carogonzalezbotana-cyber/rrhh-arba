@@ -190,7 +190,11 @@ if(window.parent!==window){
   const load=i=>{if(i>=srcs.length){$("t").textContent="No se pudo conectar con Grist";return}
     const s=document.createElement("script");s.src=srcs[i];
     s.onload=()=>{live=true;grist.ready({requiredAccess:"full",allowSelectBy:false});
-      grist.onRecord(r=>{if(!r)return;rec=r;rec.UnidadNombre=(r.Unidad&&r.Unidad.Nombre)||"";render()},{expandRefs:true});};
+      let UN=null;
+      const unidad=async u=>{if(u&&typeof u==="object")return u.Nombre||"";if(!u)return "";
+        if(!UN){try{const t=await grist.docApi.fetchTable("Unidades");UN={};t.id.forEach((id,i)=>UN[id]=t.Nombre[i])}catch(e){UN={}}}
+        return UN[u]||""};
+      grist.onRecord(async r=>{if(!r)return;rec=r;rec.UnidadNombre=await unidad(r.Unidad);render()});};
     s.onerror=()=>load(i+1);document.head.appendChild(s)};
   load(0);
 }else demo();
