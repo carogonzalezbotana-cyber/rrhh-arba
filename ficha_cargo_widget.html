@@ -103,7 +103,7 @@ td:first-child{width:34%;font-weight:600;padding-right:14px;padding-top:16px}
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
-const DEMO={"Tipo_cargo":"Cargo","UnidadNombre":"Abrí esta vista desde Grist","Estado":"Aprobada DCAEP"};
+const DEMO={};
 const LOCK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const PEN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const RESP=[["Resp_Procedimientos","Procedimientos"],["Resp_Documentacion","Documentación"],["Resp_Registros","Registros o Base de Datos"],["Resp_Informacion","Información Confidencial"],["Resp_Bienes","Bienes, dinero y/o equipamiento"],["Resp_Firmas","Firmas"],["Resp_Otros","Otros"]];
@@ -180,13 +180,19 @@ async function save(c,v){
 $("pr").addEventListener("click",()=>{try{window.print()}catch(e){toast("Imprimí desde Grist")}});
 $("send").addEventListener("click",async()=>{try{await grist.selectedTable.update({id:rec.id,fields:{Estado:"Revisión RRHH"}});toast("Enviada a RRHH")}catch(e){toast("No se pudo cambiar el estado")}});
 $("dm").addEventListener("change",e=>{rec.Estado=e.target.value;render()});
-function demo(){live=false;rec=Object.assign({},DEMO);$("demo").hidden=false;render()}
+function demo(){live=false;rec=Object.assign({},DEMO);$("demo").hidden=!DEMO.Archivo;if(!DEMO.Archivo){rec={Tipo_cargo:"Cargo",UnidadNombre:"Abrí esta vista desde Grist",Estado:"Aprobada DCAEP"}}render()}
 if(window.parent!==window){
+  $("t").textContent="Esperando datos de Grist…";
+  $("nt").hidden=false;$("nt").className="notice edit";
+  $("nt").textContent="Si esto no cambia, en el panel derecho de Grist dale al widget acceso completo (Full document access) y hacé clic en un cargo de la tabla.";
   let o="";try{o=new URL(document.referrer).origin}catch(e){}
-  const s=document.createElement("script");s.src=(o?o:"https://docs.getgrist.com")+"/grist-plugin-api.js";
-  s.onload=()=>{live=true;grist.ready({requiredAccess:"full",allowSelectBy:false});
-    grist.onRecord(r=>{rec=r;rec.UnidadNombre=(r.Unidad&&r.Unidad.Nombre)||"";render()},{expandRefs:true});};
-  s.onerror=demo;document.head.appendChild(s);setTimeout(()=>{if(!rec)demo()},2500);
+  const srcs=[o&&o+"/grist-plugin-api.js","https://docs.getgrist.com/grist-plugin-api.js"].filter(Boolean);
+  const load=i=>{if(i>=srcs.length){$("t").textContent="No se pudo conectar con Grist";return}
+    const s=document.createElement("script");s.src=srcs[i];
+    s.onload=()=>{live=true;grist.ready({requiredAccess:"full",allowSelectBy:false});
+      grist.onRecord(r=>{if(!r)return;rec=r;rec.UnidadNombre=(r.Unidad&&r.Unidad.Nombre)||"";render()},{expandRefs:true});};
+    s.onerror=()=>load(i+1);document.head.appendChild(s)};
+  load(0);
 }else demo();
 }
 </script>
