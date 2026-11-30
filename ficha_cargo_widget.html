@@ -67,6 +67,12 @@ td:first-child{width:34%;font-weight:600;padding-right:14px;padding-top:16px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
 .toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:9px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s}
 .toast.on{opacity:1;transform:none}
+.notice ol{margin:6px 0 0;padding-left:20px}.notice li{margin:2px 0}
+.ej{display:block;margin-top:2px;font-style:italic}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.35);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg .box{background:var(--sheet);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:460px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.25)}
+.dlg h3{margin:0 0 8px;font-size:18px}.dlg p{margin:0 0 6px}
 .demo{font-size:12.5px;color:var(--mute);padding:8px max(4vw,16px) 0}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none}}
 @media(max-width:600px){section{padding:18px 16px}.legend{padding:10px 16px}.two{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}td:first-child{width:40%}}
@@ -94,13 +100,14 @@ td:first-child{width:34%;font-weight:600;padding-right:14px;padding-top:16px}
   <nav id="nav"></nav>
   <main class="sheet">
     <div class="legend">
-      <span><i class="sw" style="background:var(--fix)"></i>Fijo · lo define RRHH</span>
-      <span><i class="sw" style="background:var(--sheet);border-color:var(--ac)"></i>Lo completa la línea</span>
+      <span id="lg1"></span><span id="lg2" style="color:var(--ac)"></span>
     </div>
     <div id="body"></div>
   </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="dlg" id="dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt"></h3><p id="dlgb"></p>
+<div class="row"><span class="sp"></span><button class="btn" id="dlgno" type="button">Seguir completando</button><button class="btn pri" id="dlgok" type="button">Enviar</button></div></div></div>
 <script>
 {
 const DEMO={};
@@ -113,22 +120,24 @@ const AP=[
  [2,"Identificación","f",null],
  [3,"Misión de la Agencia","f",[["Mision",""]]],
  [4,"Acciones de la unidad","f",[["Acciones",""]]],
- [5,"Objetivo del puesto","l",[["Objetivo",""]],"Para qué existe el puesto, en una o dos oraciones."],
- [6,"Tareas del puesto","l",[["Tareas",""]],"Una tarea por línea, empezando con un verbo en infinitivo."],
- [7,"Responsabilidades","l","resp","Detallá cada responsabilidad. Dejá en blanco las que no correspondan."],
+ [5,"Objetivo del puesto","l",[["Objetivo",""]],["Para qué existe el puesto, en una o dos oraciones.","Garantizar la sustanciación de los procedimientos a cargo del Departamento, en tiempo y forma y conforme a la normativa vigente."]],
+ [6,"Tareas del puesto","l",[["Tareas",""]],["Una tarea por renglón, empezando con un verbo en infinitivo.","Coordinar la planificación mensual del Departamento con los encargados y supervisores."]],
+ [7,"Responsabilidades","l","resp",["Indicá de qué es responsable el puesto en cada rubro. Dejá en blanco los que no correspondan.","en Firmas: providencias de mero trámite y actos administrativos del procedimiento."]],
  [8,"Personas a cargo y estructuras dependientes","f",[["Personas_a_cargo","Personas a cargo"],["Estructuras_dependientes","Estructuras dependientes"]]],
- [9,"Relaciones","l",[["Relaciones_internas","Internas"],["Relaciones_externas","Externas"]],null,true],
- [10,"Requisitos excluyentes","m",[["Requisitos_excluyentes","Requisitos"],["Certificaciones","Certificaciones"]],"RRHH fija antigüedad y situación de revista; la línea propone formación y matrícula."],
- [11,"Requisitos deseables","l",[["Requisitos_deseables",""]]],
- [12,"Competencias técnico-profesionales","l",[["Competencias_tecnicas",""]],"Conocimientos específicos que requiere el puesto."],
+ [9,"Relaciones","l",[["Relaciones_internas","Internas"],["Relaciones_externas","Externas"]],["Con qué áreas de la Agencia (internas) u organismos (externos) se vincula habitualmente, y para qué.","Subgerencia de Relatorías: planificación y seguimiento de metas."],true],
+ [10,"Requisitos excluyentes","m",[["Requisitos_excluyentes","Requisitos"],["Certificaciones","Certificaciones"]],["RRHH completa antigüedad y situación de revista. La línea indica el título o la formación necesaria y la matrícula, si corresponde.","Título universitario de Abogado/a o Contador/a Público/a."]],
+ [11,"Requisitos deseables","l",[["Requisitos_deseables",""]],["Formación o experiencia que suma, pero no es obligatoria.","Posgrado en derecho tributario; experiencia en procedimientos de fiscalización."]],
+ [12,"Competencias técnico-profesionales","l",[["Competencias_tecnicas",""]],["Conocimientos específicos que requiere el puesto.","Código Fiscal de la Provincia de Buenos Aires; procedimiento de determinación de oficio."]],
  [13,"Competencias de la función pública","f",[["Competencias_funcion_publica",""]]],
  [14,"Competencias actitudinales","f",[["Competencias_actitudinales",""]]],
- [15,"Observaciones","m",[["Observaciones",""]]]];
+ [15,"Observaciones","m",[["Observaciones",""]],["RRHH incorpora los textos obligatorios (Ley Micaela, matrícula). Podés sumar cualquier aclaración sobre el puesto.",""]]];
 const LINEA=AP.filter(a=>a[2]==="l");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let rec=null,live=false,editable=false;
 
+function fecha(v){if(v==null||v==="")return "";let d=v instanceof Date?v:typeof v==="number"?new Date(v*1000):new Date(v);
+  if(isNaN(d))return "";return d.toLocaleDateString("es-AR",{timeZone:"UTC"})}
 function canEdit(r){return r.Estado==="En edición por la línea"||r.Estado==="Borrador RRHH"}
 function field(col,label,open,hint){
   const v=rec[col]??"";
@@ -146,23 +155,24 @@ function render(){
   $("cr").textContent=rec.Ubicacion||"";
   const st=rec.Estado||"";
   $("st").className="badge"+(st==="Aprobada DCAEP"?" ok":st==="Elevada a la DCAEP"||st==="Revisión RRHH"?" warn":"");
-  $("st").innerHTML=(editable?PEN:LOCK)+esc(st)+(rec.Version?" · versión "+esc(rec.Version):"");
+  $("st").innerHTML=(editable?PEN:LOCK)+esc(st)+(rec.Version?" · versión "+esc(rec.Version):"")+(fecha(rec.Fecha_aprobacion)?" · "+esc(fecha(rec.Fecha_aprobacion)):"");
   const nt=$("nt");nt.hidden=false;nt.className="notice"+(editable?" edit":"");
-  nt.textContent=editable?"Podés editar los apartados en blanco. Los cambios se guardan solos al salir de cada campo."
-    :st==="Aprobada DCAEP"?"Ficha aprobada por la DCAEP. Está en solo lectura; para modificarla, RRHH debe reabrirla."
+  if(editable){nt.innerHTML='<b>Cómo completar esta ficha</b><ol><li>Completá los apartados marcados con el lápiz. Los que tienen candado los define RRHH y no se modifican.</li><li>Lo que escribís se guarda solo al pasar al siguiente cuadro. No hace falta ningún botón.</li><li>Cuando termines, tocá <b>Enviar a revisión de RRHH</b>, arriba a la derecha.</li></ol>'}
+  else nt.textContent=st==="Aprobada DCAEP"?"Ficha aprobada por la DCAEP. Está en solo lectura; para modificarla, RRHH debe reabrirla."
     :"Ficha en revisión. Está en solo lectura hasta que RRHH la devuelva.";
-  $("send").hidden=!(live&&rec.Estado==="En edición por la línea");
+  $("send").hidden=rec.Estado!=="En edición por la línea";
   let h="";
   for(const a of AP){
     const [n,ti,k,flds,hint,two]=a, open=editable&&k!=="f";
     const tag=k==="f"?`<span class="tag">${LOCK}Fijo</span>`:k==="m"?`<span class="tag l">${PEN}RRHH y línea</span>`:`<span class="tag l">${PEN}Completa la línea</span>`;
     h+=`<section id="a${n}" class="${k==="f"?"fx":""}"><h2><span class="n">${n}.</span>${esc(ti)}${tag}</h2>`;
-    if(hint&&open)h+=`<p class="hint">${esc(hint)}</p>`;
+    if(hint&&open)h+=`<p class="hint">${esc(hint[0])}${hint[1]?` <span class="ej">Ejemplo: ${esc(hint[1])}</span>`:""}</p>`;
     if(n===2)h+=`<dl class="kv"><dt>Estructura</dt><dd>${esc(rec.UnidadNombre||rec.Estructura)}</dd><dt>Denominación</dt><dd>${esc(rec.Denominacion)}</dd><dt>Escalafón</dt><dd>${esc(rec.Escalafon)}</dd><dt>Acto de creación</dt><dd>${esc(rec.Acto_creacion)}</dd></dl>`;
     else if(flds==="resp")h+=`<table>${RESP.map(([c,l])=>`<tr><td>${esc(l)}</td><td>${field(c,"",open)}</td></tr>`).join("")}</table>`;
     else h+=`<div class="${two?"two":""}">${flds.map(([c,l])=>`<div>${field(c,l,open)}</div>`).join("")}</div>`;
     h+=`</section>`;
   }
+  $("lg1").innerHTML=LOCK+" Fondo gris: fijo, lo define RRHH";$("lg2").innerHTML=PEN+" Fondo blanco: lo completa la línea";
   $("body").innerHTML=h;
   $("nav").innerHTML=AP.map(a=>`<a href="#a${a[0]}" class="${a[2]!=="f"?"e"+(done(a)?" done":""):""}"><span>${a[0]}</span>${esc(a[1])}</a>`).join("");
   const c=LINEA.filter(done).length;$("mb").style.width=(100*c/LINEA.length)+"%";$("ml").textContent=`${c} de ${LINEA.length} apartados de la línea completos`;
@@ -178,7 +188,13 @@ async function save(c,v){
   const ed=AP.filter(x=>x[2]!=="f");document.querySelectorAll("nav a.e").forEach((a,i)=>a.classList.toggle("done",done(ed[i])));
 }
 $("pr").addEventListener("click",()=>{try{window.print()}catch(e){toast("Imprimí desde Grist")}});
-$("send").addEventListener("click",async()=>{try{await grist.selectedTable.update({id:rec.id,fields:{Estado:"Revisión RRHH"}});toast("Enviada a RRHH")}catch(e){toast("No se pudo cambiar el estado")}});
+async function enviar(){$("dlg").hidden=true;if(!live){toast("Enviada a RRHH (vista de ejemplo)");return}try{await grist.selectedTable.update({id:rec.id,fields:{Estado:"Revisión RRHH"}});toast("Enviada a RRHH")}catch(e){toast("No se pudo cambiar el estado")}}
+$("send").addEventListener("click",()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  const f=LINEA.filter(a=>!done(a)).map(a=>a[1]);
+  $("dlgt").textContent=f.length?"Faltan completar algunos apartados":"¿Enviar la ficha a RRHH?";
+  $("dlgb").textContent=f.length?"Te falta: "+f.join(", ")+". ¿Querés enviarla igual?":"Una vez enviada no vas a poder editarla, salvo que RRHH te la devuelva.";
+  $("dlgok").textContent=f.length?"Enviar igual":"Enviar";$("dlg").hidden=false;$("dlgno").focus()});
+$("dlgok").addEventListener("click",enviar);$("dlgno").addEventListener("click",()=>{$("dlg").hidden=true});
 $("dm").addEventListener("change",e=>{rec.Estado=e.target.value;render()});
 function demo(){live=false;rec=Object.assign({},DEMO);$("demo").hidden=!DEMO.Archivo;if(!DEMO.Archivo){rec={Tipo_cargo:"Cargo",UnidadNombre:"Abrí esta vista desde Grist",Estado:"Aprobada DCAEP"}}render()}
 if(window.parent!==window){
