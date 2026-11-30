@@ -194,7 +194,7 @@ if(window.parent!==window){
       const unidad=async u=>{if(u&&typeof u==="object")return u.Nombre||"";if(!u)return "";
         if(!UN){try{const t=await grist.docApi.fetchTable("Unidades");UN={};t.id.forEach((id,i)=>UN[id]=t.Nombre[i])}catch(e){UN={}}}
         return UN[u]||""};
-      grist.onRecord(async r=>{if(!r)return;rec=r;rec.UnidadNombre=await unidad(r.Unidad);render()});};
+      grist.onRecord(async r=>{if(!r)return;rec=r;rec.UnidadNombre=r.Unidad_nombre||await unidad(r.Unidad);render()});};
     s.onerror=()=>load(i+1);document.head.appendChild(s)};
   load(0);
 }else demo();
