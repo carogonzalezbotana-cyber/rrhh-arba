@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validar puesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE formal, sereno, institucional
+   IDEA la hoja oficial SSGyEP "Descripción y perfil del puesto", hecha editable
+   PICTURE la propia ficha: 15 apartados numerados, los fijos en gris con candado
+   COLOUR blanco, celeste bonaerense #009ccc como acento, grises de papel para lo fijo
+   TYPE Encode Sans; LAYOUT índice lateral + hoja centrada */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f4,#14191c);--sheet:light-dark(#fff,#1c2328);--ink:light-dark(#1d2a31,#e6edf0);
+--mute:light-dark(#5f6f78,#9aabb3);--line:light-dark(#dbe3e7,#2e3a41);--fix:light-dark(#f3f5f6,#232c32);
+--ac:light-dark(#007fa8,#4cc3eb);--acbg:light-dark(#e2f4fa,#123441);--ok:light-dark(#1f7a4a,#5fd39a);--okbg:light-dark(#e3f4ea,#173528);
+--warn:light-dark(#8a5a00,#f0c46a);--warnbg:light-dark(#fdf2dc,#3a2e14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Encode Sans",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--sheet);border-bottom:1px solid var(--line);padding:18px max(4vw,16px) 16px}
+.top .org{font-size:13px;color:var(--mute)}
+.top h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:4px 0 6px;font-weight:700;text-wrap:balance}
+.crumb{font-size:13px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--acbg);color:var(--ac)}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.meter i{display:block;width:140px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter b{display:block;height:100%;background:var(--ac);transition:width .4s}
+.btn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.sp{flex:1}
+.notice{margin:14px max(4vw,16px) 0;padding:12px 16px;border-radius:10px;font-size:14px;background:var(--okbg);color:var(--ok)}
+.notice.edit{background:var(--acbg);color:var(--ac)}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:22px max(4vw,16px) 60px;max-width:1240px;margin:0 auto}
+nav{position:sticky;top:16px;align-self:start;font-size:13.5px}
+nav a{display:flex;gap:8px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--sheet)}
+nav a span{color:var(--mute);width:1.6em;text-align:right;flex:none}
+nav a.e::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);margin:7px 0 0 auto;flex:none}
+nav a.e.done::after{background:var(--ok)}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 26px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:1px solid var(--line)}
+section{padding:22px 26px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+section:last-child{border-bottom:0}
+section.fx{background:var(--fix)}
+h2{display:flex;align-items:baseline;gap:10px;font-size:18px;margin:0 0 4px;font-weight:700}
+h2 .n{color:var(--ac);font-size:15px;flex:none}
+.tag{margin-left:auto;font-size:12px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tag.l{color:var(--ac)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.txt{white-space:pre-wrap}
+label.sub{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+textarea{width:100%;font:inherit;font-size:16px;line-height:1.55;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:none;overflow:hidden;min-height:46px}
+textarea:hover{border-color:var(--ac)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+table{width:100%;border-collapse:collapse}
+td{border-top:1px solid var(--line);padding:8px 0;vertical-align:top}
+td:first-child{width:34%;font-weight:600;padding-right:14px;padding-top:16px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;font-size:14.5px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:9px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s}
+.toast.on{opacity:1;transform:none}
+.notice ol{margin:6px 0 0;padding-left:20px}.notice li{margin:2px 0}
+.ej{display:block;margin-top:2px;font-style:italic}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.35);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg .box{background:var(--sheet);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:460px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.25)}
+.dlg h3{margin:0 0 8px;font-size:18px}.dlg p{margin:0 0 6px}
+.demo{font-size:12.5px;color:var(--mute);padding:8px max(4vw,16px) 0}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none}}
+@media(max-width:600px){section{padding:18px 16px}.legend{padding:10px 16px}.two{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}td:first-child{width:40%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:#fff}nav,.btn,.meter,.legend,.notice,.demo,.toast{display:none!important}.wrap{display:block;padding:0}.sheet{border:0}section.fx{background:#fff}textarea{border:0;padding:0}.tag{display:none}}
+
+/* Validar puesto: misma hoja, con revisión por apartado */
+.list{counter-reset:n;margin:0;padding:0;list-style:none}
+.list li{counter-increment:n;display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;padding:5px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li::before{content:counter(n)".";color:var(--ac);font-weight:600}
+.grid{width:100%;border-collapse:collapse;font-size:15px}
+.grid th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:4px 10px 6px 0}
+.grid td{border-top:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top;width:auto;font-weight:400}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--acbg);color:var(--ac);white-space:nowrap}
+.dots{white-space:nowrap;letter-spacing:3px;color:var(--ac);font-size:15px}
+.dots small{letter-spacing:0;color:var(--mute);font-size:12.5px;margin-left:6px}
+.rev{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.rev .q{font-size:13.5px;color:var(--mute);margin-right:4px}
+.opt{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.opt[aria-pressed=true].ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt[aria-pressed=true].ch{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.opt:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.sug{width:100%;margin-top:10px}
+.sug textarea{min-height:84px}
+.sug .row{margin-top:8px}
+.saved{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:14px;white-space:pre-wrap}
+section.okd{box-shadow:inset 4px 0 0 var(--ok)}
+section.chd{box-shadow:inset 4px 0 0 var(--warn)}
+nav a.e.ch::after{background:var(--warn)}
+.final{padding:22px 26px;background:var(--fix);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.final p{margin:0;flex:1 1 280px;font-size:14.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.kv{margin:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="org">Agencia de Recaudación de la Provincia de Buenos Aires · Manual de Puestos · Validación de la jefatura</div>
+  <h1 id="t">Cargando…</h1>
+  <div class="crumb" id="cr"></div>
+  <div class="row">
+    <span class="badge" id="st"></span>
+    <span class="meter"><i><b id="mb"></b></i><span id="ml"></span></span>
+  </div>
+</header>
+<div class="demo" id="demo" hidden>Vista de ejemplo con el puesto Analista de Capacitación. Las respuestas no se guardan.</div>
+<div class="notice edit" id="nt"><b>Cómo revisar este puesto</b><ol>
+<li>Leé cada apartado y elegí <b>Está bien</b> o <b>Sugerir un cambio</b>. Si sugerís un cambio, escribí qué modificarías.</li>
+<li>Recursos Humanos recibe tus sugerencias y actualiza el puesto. No hace falta que corrijas el texto vos.</li>
+<li>Cuando hayas revisado todos los apartados, tocá <b>Validar puesto</b> al final de la página.</li></ol></div>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main class="sheet"><div id="body"></div>
+    <div class="final"><p id="fp"></p><button class="btn pri" id="val" type="button" disabled>Validar puesto</button></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const DEMO={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const OK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+const PEN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const NIV={"Básico":1,"Intermedio":2,"Avanzado":3,"Experto":4};
+let P=null,live=false,R={};   // R[apartado] = {v:"ok"|"ch", txt}
+const AP=[
+ ["datos","Datos del puesto",p=>`<dl class="kv"><dt>Familia</dt><dd>${esc(p.Familia)}</dd><dt>Nivel</dt><dd>${esc(p.Nivel)}</dd><dt>Unidad</dt><dd>${esc(p.Unidad)}</dd><dt>Depende de</dt><dd>${esc(p.Depende_de)}</dd><dt>Agrupamientos</dt><dd>${esc([].concat(p.Agrupamientos||[]).filter(x=>x!=="L").join(", "))}</dd></dl>`],
+ ["mision","Misión del puesto",p=>`<div class="txt">${esc(p.Mision)}</div>`],
+ ["tareas","Tareas principales",p=>`<ol class="list">${(p.Tareas.length?p.Tareas:["—"]).map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ol>`],
+ ["conoc","Conocimientos requeridos",p=>`<table class="grid"><thead><tr><th>Tipo</th><th>Conocimiento</th><th>Nivel</th></tr></thead><tbody>${p.Conocimientos.map(c=>`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${c[2]?`<span class="pill">${esc(c[2])}</span>`:""}</td></tr>`).join("")}</tbody></table>`],
+ ["comp","Competencias",p=>`<p class="hint">Grado de 1 (inicial) a 4 (experto).</p><table class="grid"><tbody>${p.Competencias.map(c=>`<tr><td>${esc(c[0])}</td><td class="dots" aria-label="Grado ${+c[1]} de 4">${c[1]?"●".repeat(+c[1])+"○".repeat(4-c[1])+`<small>${+c[1]} de 4</small>`:""}</td></tr>`).join("")}</tbody></table>`],
+ ["req","Requisitos",p=>`<label class="sub">Formación requerida</label><div class="txt">${esc(p.Titulo_requerido)}</div>${p.Requisitos_excluyentes?`<label class="sub">Requisitos excluyentes</label><div class="txt">${esc(p.Requisitos_excluyentes)}</div>`:""}<label class="sub">Requisitos deseables</label><div class="txt">${esc(p.Requisitos_deseables)}</div>`],
+ ["cond","Condiciones de trabajo",p=>`<div class="txt">${esc(p.Condiciones_de_trabajo)}</div>`]];
+
+function counts(){const r=AP.filter(a=>R[a[0]]).length,c=AP.filter(a=>R[a[0]]?.v==="ch").length;return{r,c}}
+function header(){
+  $("t").textContent=P.Puesto_tipo;$("cr").textContent=[P.Codigo,P.Familia,P.Nivel].filter(Boolean).join(" · ");
+  const {r,c}=counts(),done=P.Val_jefatura;
+  $("st").className="badge"+(done?" ok":c?" warn":"");
+  $("st").innerHTML=done?OK+(c?"Validado con observaciones":"Validado"):c?PEN+"Con observaciones":PEN+"Pendiente de validar";
+  $("mb").style.width=(100*r/AP.length)+"%";$("ml").textContent=`${r} de ${AP.length} apartados revisados`;
+  $("nav").innerHTML=AP.map((a,i)=>`<a href="#s_${a[0]}" class="e${R[a[0]]?.v==="ok"?" done":R[a[0]]?.v==="ch"?" ch":""}"><span>${i+1}</span>${esc(a[1])}</a>`).join("");
+  const b=$("val");b.disabled=r<AP.length||!!done;b.textContent=c?"Validar con observaciones":"Validar puesto";
+  $("fp").textContent=done?"Ya validaste este puesto. Si necesitás cambiar algo, avisale a Recursos Humanos."
+    :r<AP.length?`Te faltan ${AP.length-r} apartado(s) por revisar para poder validar.`
+    :c?`Revisaste todo. Vas a enviar ${c} sugerencia(s) de cambio junto con la validación.`:"Revisaste todo. Podés validar el puesto.";
+}
+function sec(a,i){
+  const [k,ti,body]=a,s=R[k]||{},lock=!!P.Val_jefatura;
+  return `<section id="s_${k}" class="${s.v==="ok"?"okd":s.v==="ch"?"chd":""}"><h2><span class="n">${i+1}.</span>${esc(ti)}</h2>${body(P)}
+  <div class="rev"><span class="q">¿Este apartado está bien?</span>
+   <button class="opt ok" data-k="${k}" data-v="ok" aria-pressed="${s.v==="ok"}" ${lock?"disabled":""} type="button">${OK}Está bien</button>
+   <button class="opt ch" data-k="${k}" data-v="ch" aria-pressed="${s.v==="ch"}" ${lock?"disabled":""} type="button">${PEN}Sugerir un cambio</button>
+   ${s.v==="ch"&&s.edit?`<div class="sug"><label class="sub" for="tx_${k}">¿Qué cambiarías? Podés indicar qué agregar, quitar o redactar distinto.</label><textarea id="tx_${k}">${esc(s.txt||"")}</textarea>
+     <div class="row"><span class="sp"></span><button class="btn" data-x="${k}" type="button">Cancelar</button><button class="btn pri" data-s="${k}" type="button">Guardar sugerencia</button></div></div>`:""}
+   ${s.v==="ch"&&!s.edit&&s.txt?`<div class="saved" style="width:100%"><b>Tu sugerencia:</b> ${esc(s.txt)} ${lock?"":`<button class="btn" data-e="${k}" type="button" style="margin-left:8px;min-height:32px">Editar</button>`}</div>`:""}
+  </div></section>`}
+function render(){$("body").innerHTML=AP.map(sec).join("");header();document.querySelectorAll("textarea").forEach(t=>{t.style.height=t.scrollHeight+2+"px";t.oninput=()=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}})}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove("on"),2200)}
+async function guardar(k){ // en Grist: una fila en Observaciones_validacion
+  if(!live){toast(R[k].v==="ok"?"Marcado como correcto (vista de ejemplo)":"Sugerencia guardada (vista de ejemplo)");return}
+  try{await grist.docApi.applyUserActions([["AddRecord","Observaciones_validacion",null,{Tipo_ficha:"Puesto",Codigo:P.Codigo,Apartado:AP.find(a=>a[0]===k)[1],Respuesta:R[k].v==="ok"?"Está bien":"Sugiere cambio",Comentario:R[k].txt||"",Estado:R[k].v==="ok"?"Sin cambios":"Pendiente"}]]);toast("Guardado")}
+  catch(e){toast("No se pudo guardar")}
+}
+$("body").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.v){const k=b.dataset.k;if(b.dataset.v==="ok"){R[k]={v:"ok"};guardar(k)}else R[k]={v:"ch",txt:R[k]?.txt||"",edit:true};render();
+    if(b.dataset.v==="ch")$("tx_"+k)?.focus()}
+  else if(b.dataset.s){const k=b.dataset.s,v=$("tx_"+k).value.trim();if(!v){toast("Escribí qué cambiarías");return}R[k]={v:"ch",txt:v};guardar(k);render()}
+  else if(b.dataset.x){const k=b.dataset.x;if(!R[k].txt)delete R[k];else R[k].edit=false;render()}
+  else if(b.dataset.e){R[b.dataset.e].edit=true;render()}
+});
+$("val").addEventListener("click",async()=>{
+  if(live){try{await grist.selectedTable.update({id:P.id,fields:{Val_jefatura:true}})}catch(e){toast("No se pudo validar");return}}
+  P.Val_jefatura=true;render();toast("¡Puesto validado! Gracias.");window.scrollTo({top:0,behavior:"smooth"});
+});
+
+let REF={};
+async function refs(tid){ // resuelve referencias: {colId: {id: texto}}
+  if(REF[tid])return REF[tid];
+  const T=await grist.docApi.fetchTable("_grist_Tables"),C=await grist.docApi.fetchTable("_grist_Tables_column");
+  const tix=T.tableId.indexOf(tid),tref=T.id[tix],out={};
+  for(let i=0;i<C.id.length;i++){if(C.parentId[i]!==tref)continue;const ty=String(C.type[i]);const m=ty.match(/^Ref(List)?:(.+)$/);if(!m)continue;
+    const vc=C.id.indexOf(C.visibleCol[i]);const vid=vc>=0?C.colId[vc]:null;let map={};
+    try{const R2=await grist.docApi.fetchTable(m[2]);const key=vid&&R2[vid]?vid:Object.keys(R2).find(k=>k!=="id"&&k!=="manualSort");R2.id.forEach((id,j)=>map[id]=R2[key][j])}catch(e){}
+    out[C.colId[i]]=map}
+  return REF[tid]=out}
+const nm=(m,v)=>Array.isArray(v)?v.filter(x=>x!=="L").map(x=>m?.[x]??x):m&&v in m?m[v]:v;
+async function hijos(tabla,cod){try{const T=await grist.docApi.fetchTable(tabla);const rf=await refs(tabla);const n=T.id.length,rows=[];
+  for(let i=0;i<n;i++){if(T.Puesto_tipo[i]!==cod)continue;const r={};for(const k in T)r[k]=nm(rf[k],T[k][i]);rows.push(r)}return rows}catch(e){return null}}
+const lines=s=>String(s||"").split(/\n+/).map(x=>x.replace(/^\s*[\d\-•.)]+\s*/,"").trim()).filter(Boolean);
+async function cargar(r){
+  const rf=await refs("Puestos_tipo"),g=k=>nm(rf[k],r[k]);
+  const p={id:r.id,Codigo:r.Codigo,Puesto_tipo:r.Puesto_tipo,Familia:g("Familia"),Nivel:g("Nivel"),Unidad:g("Unidad"),Depende_de:g("Reporta_a"),
+    Agrupamientos:r.Agrupamientos_admitidos,Mision:r.Objetivo,Titulo_requerido:r.Titulo_requerido,Requisitos_excluyentes:r.Requisitos_excluyentes,
+    Requisitos_deseables:r.Requisitos_deseables,Condiciones_de_trabajo:r.Condiciones_de_trabajo,Val_jefatura:!!r.Val_jefatura};
+  const ta=await hijos("Tareas",r.id);p.Tareas=ta?ta.sort((a,b)=>(a.Numero||0)-(b.Numero||0)).map(x=>x.Tarea+(x.Frecuencia?" ("+String(x.Frecuencia).toLowerCase()+")":"")):lines(r.Tareas_texto);
+  const co=await hijos("Conocimientos",r.id);p.Conocimientos=co?co.map(x=>[x.Tipo,x.Conocimiento,x.Nivel_requerido]):lines(r.Normativa_texto).map(x=>["Normativa",x,""]).concat(lines(r.Sistemas_texto).map(x=>["Sistemas",x,""]));
+  const cp=await hijos("Competencias",r.id);p.Competencias=cp?cp.map(x=>[x.Competencia_actitudinal,+x.Grado_1a4||0]):lines(r.Competencias_texto).map(x=>{const m=x.match(/(.*?)[\s:(-]*([1-4])\)?\s*$/);return m?[m[1],+m[2]]:[x,0]});
+  R={};try{const O=await grist.docApi.fetchTable("Observaciones_validacion");
+    for(let i=0;i<O.id.length;i++){if(O.Tipo_ficha[i]!=="Puesto"||O.Codigo[i]!==p.Codigo)continue;const a=AP.find(x=>x[1]===O.Apartado[i]);if(!a)continue;
+      R[a[0]]=O.Respuesta[i]==="Está bien"?{v:"ok"}:{v:"ch",txt:O.Comentario[i]||""}}}catch(e){}
+  P=p;render()}
+if(window.parent!==window){
+  $("t").textContent="Esperando datos de Grist…";
+  let o="";try{o=new URL(document.referrer).origin}catch(e){}
+  const srcs=[o&&o+"/grist-plugin-api.js","https://docs.getgrist.com/grist-plugin-api.js"].filter(Boolean);
+  const load=i=>{if(i>=srcs.length){$("t").textContent="No se pudo conectar con Grist";return}
+    const s=document.createElement("script");s.src=srcs[i];
+    s.onload=()=>{live=true;grist.ready({requiredAccess:"full",allowSelectBy:false});grist.onRecord(r=>{if(r)cargar(r).catch(e=>{$("t").textContent="Error al leer el puesto"})})};
+    s.onerror=()=>load(i+1);document.head.appendChild(s)};
+  load(0);
+}else{P=DEMO;$("demo").hidden=false;render()}
+}
+</script>
+</body>
+</html>
