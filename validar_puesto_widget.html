@@ -153,7 +153,7 @@ const AP=[
 function counts(){const r=AP.filter(a=>R[a[0]]).length,c=AP.filter(a=>R[a[0]]?.v==="ch").length;return{r,c}}
 function header(){
   $("t").textContent=P.Puesto_tipo;$("cr").textContent=[P.Codigo,P.Familia,P.Nivel].filter(Boolean).join(" · ");
-  const {r,c}=counts(),done=P.Val_jefatura,env=P.Estado_validacion==="Con observaciones";
+  const {r,c}=counts(),done=P.Val_jefatura,env=!!P.Obs_enviadas&&!done;
   $("st").className="badge"+(done?" ok":(env||c)?" warn":"");
   $("st").innerHTML=done?OK+"Validado por la jefatura":env?PEN+"Enviado con observaciones":c?PEN+"En revisión, con sugerencias":PEN+"Pendiente de validar";
   $("mb").style.width=(100*r/AP.length)+"%";$("ml").textContent=`${r} de ${AP.length} apartados revisados`;
@@ -165,7 +165,7 @@ function header(){
     :c?`Revisaste todo y dejaste ${c} sugerencia(s). El puesto se valida cuando RRHH y vos acuerden los cambios.`:"Revisaste todo. Podés validar el puesto.";
 }
 function sec(a,i){
-  const [k,ti,body]=a,s=R[k]||{},lock=!!P.Val_jefatura||P.Estado_validacion==="Con observaciones";
+  const [k,ti,body]=a,s=R[k]||{},lock=!!P.Val_jefatura||!!P.Obs_enviadas;
   return `<section id="s_${k}" class="${s.v==="ok"?"okd":s.v==="ch"?"chd":""}"><h2><span class="n">${i+1}.</span>${esc(ti)}</h2>${body(P)}
   <div class="rev"><span class="q">¿Este apartado está bien?</span>
    <button class="opt ok" data-k="${k}" data-v="ok" aria-pressed="${s.v==="ok"}" ${lock?"disabled":""} type="button">${OK}Está bien</button>
@@ -178,7 +178,7 @@ function render(){$("body").innerHTML=AP.map(sec).join("");header();document.que
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove("on"),2200)}
 async function guardar(k){ // en Grist: una fila en Observaciones_validacion
   if(!live){toast(R[k].v==="ok"?"Marcado como correcto (vista de ejemplo)":"Sugerencia guardada (vista de ejemplo)");return}
-  try{await grist.docApi.applyUserActions([["AddRecord","Observaciones_validacion",null,{Tipo_ficha:"Puesto",Codigo:P.Codigo,Apartado:AP.find(a=>a[0]===k)[1],Respuesta:R[k].v==="ok"?"Está bien":"Sugiere cambio",Comentario:R[k].txt||"",Estado:R[k].v==="ok"?"Sin cambios":"Pendiente"}]]);toast("Guardado")}
+  try{await grist.docApi.applyUserActions([["AddRecord","Observaciones_validacion",null,{Tipo_ficha:"Puesto",Codigo:P.Codigo,Apartado:AP.find(a=>a[0]===k)[1],Unidad:P.Unidad||"",Respuesta:R[k].v==="ok"?"Está bien":"Sugiere cambio",Comentario:R[k].txt||"",Estado:R[k].v==="ok"?"Sin cambios":"Pendiente"}]]);toast("Guardado")}
   catch(e){toast("No se pudo guardar")}
 }
 $("body").addEventListener("click",e=>{
@@ -190,7 +190,7 @@ $("body").addEventListener("click",e=>{
   else if(b.dataset.e){R[b.dataset.e].edit=true;render()}
 });
 $("val").addEventListener("click",async()=>{
-  const c=counts().c,f=c?{Estado_validacion:"Con observaciones"}:{Val_jefatura:true,Estado_validacion:"Validado por la jefatura"};
+  const c=counts().c,f=c?{Obs_enviadas:true}:{Val_jefatura:true,Obs_enviadas:false};
   if(live){try{await grist.selectedTable.update({id:P.id,fields:f})}catch(e){toast("No se pudo enviar");return}}
   Object.assign(P,f);render();toast(c?"Observaciones enviadas a RRHH. ¡Gracias!":"¡Puesto validado! Gracias.");window.scrollTo({top:0,behavior:"smooth"});
 });
@@ -209,16 +209,19 @@ const nm=(m,v)=>Array.isArray(v)?v.filter(x=>x!=="L").map(x=>m?.[x]??x):m&&v in 
 async function hijos(tabla,cod){try{const T=await grist.docApi.fetchTable(tabla);const rf=await refs(tabla);const n=T.id.length,rows=[];
   for(let i=0;i<n;i++){if(T.Puesto_tipo[i]!==cod)continue;const r={};for(const k in T)r[k]=nm(rf[k],T[k][i]);rows.push(r)}return rows}catch(e){return null}}
 const lines=s=>String(s||"").split(/\n+/).map(x=>x.replace(/^\s*[\d\-•.)]+\s*/,"").trim()).filter(Boolean);
-async function cargar(r){
+async function cargar(pu){
+  const ru=await refs("Puesto_en_unidad"),T=await grist.docApi.fetchTable("Puestos_tipo"),ix=T.id.indexOf(pu.Puesto_tipo);
+  if(ix<0){$("t").textContent="Esta fila no tiene un puesto tipo asignado";return}
+  const r={};for(const k in T)r[k]=T[k][ix];
   const rf=await refs("Puestos_tipo"),g=k=>nm(rf[k],r[k]);
-  const p={id:r.id,Codigo:r.Codigo,Puesto_tipo:r.Puesto_tipo,Familia:g("Familia"),Nivel:g("Nivel"),Unidad:g("Unidad"),Depende_de:g("Reporta_a"),
+  const p={id:pu.id,Codigo:r.Codigo,Puesto_tipo:r.Puesto_tipo,Familia:g("Familia"),Nivel:g("Nivel"),Unidad:nm(ru.Unidad,pu.Unidad),Depende_de:g("Reporta_a"),
     Agrupamientos:r.Agrupamientos_admitidos,Mision:r.Objetivo,Titulo_requerido:r.Titulo_requerido,Requisitos_excluyentes:r.Requisitos_excluyentes,
-    Requisitos_deseables:r.Requisitos_deseables,Condiciones_de_trabajo:r.Condiciones_de_trabajo,Val_jefatura:!!r.Val_jefatura,Estado_validacion:r.Estado_validacion};
+    Requisitos_deseables:r.Requisitos_deseables,Condiciones_de_trabajo:r.Condiciones_de_trabajo,Val_jefatura:!!pu.Val_jefatura,Obs_enviadas:!!pu.Obs_enviadas};
   const ta=await hijos("Tareas",r.id);p.Tareas=ta?ta.sort((a,b)=>(a.Numero||0)-(b.Numero||0)).map(x=>x.Tarea+(x.Frecuencia?" ("+String(x.Frecuencia).toLowerCase()+")":"")):lines(r.Tareas_texto);
   const co=await hijos("Conocimientos",r.id);p.Conocimientos=co?co.map(x=>[x.Tipo,x.Conocimiento,x.Nivel_requerido]):lines(r.Normativa_texto).map(x=>["Normativa",x,""]).concat(lines(r.Sistemas_texto).map(x=>["Sistemas",x,""]));
   const cp=await hijos("Competencias",r.id);p.Competencias=cp?cp.map(x=>[x.Competencia_actitudinal,+x.Grado_1a4||0]):lines(r.Competencias_texto).map(x=>{const m=x.match(/(.*?)[\s:(-]*([1-4])\)?\s*$/);return m?[m[1],+m[2]]:[x,0]});
   R={};try{const O=await grist.docApi.fetchTable("Observaciones_validacion");
-    for(let i=0;i<O.id.length;i++){if(O.Tipo_ficha[i]!=="Puesto"||O.Codigo[i]!==p.Codigo||O.Estado[i]==="Resuelta")continue;const a=AP.find(x=>x[1]===O.Apartado[i]);if(!a)continue;
+    for(let i=0;i<O.id.length;i++){if(O.Tipo_ficha[i]!=="Puesto"||O.Codigo[i]!==p.Codigo||(O.Unidad&&O.Unidad[i]!==p.Unidad)||O.Estado[i]==="Resuelta")continue;const a=AP.find(x=>x[1]===O.Apartado[i]);if(!a)continue;
       R[a[0]]=O.Respuesta[i]==="Está bien"?{v:"ok"}:{v:"ch",txt:O.Comentario[i]||""}}}catch(e){}
   P=p;render()}
 if(window.parent!==window){
