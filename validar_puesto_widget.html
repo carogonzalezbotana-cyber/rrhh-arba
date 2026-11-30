@@ -106,6 +106,8 @@ section.chd{box-shadow:inset 4px 0 0 var(--warn)}
 nav a.e.ch::after{background:var(--warn)}
 .final{padding:22px 26px;background:var(--fix);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .final p{margin:0;flex:1 1 280px;font-size:14.5px}
+.rrhh{margin-top:14px;padding:12px 16px;border-radius:8px;background:var(--acbg);color:var(--ink);font-size:14.5px;white-space:pre-wrap}
+.rrhh b{display:block;color:var(--ac);margin-bottom:4px}.rrhh .was{display:block;color:var(--mute);font-size:13.5px;margin-bottom:6px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .kv{margin:0}
 </style>
@@ -140,7 +142,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const OK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 const PEN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const NIV={"Básico":1,"Intermedio":2,"Avanzado":3,"Experto":4};
-let P=null,live=false,R={};   // R[apartado] = {v:"ok"|"ch", txt}
+let P=null,live=false,R={},RESP={};   // R[apartado] = {v:"ok"|"ch", txt}
 const AP=[
  ["datos","Datos del puesto",p=>`<dl class="kv"><dt>Familia</dt><dd>${esc(p.Familia)}</dd><dt>Nivel</dt><dd>${esc(p.Nivel)}</dd><dt>Unidad</dt><dd>${esc(p.Unidad)}</dd><dt>Depende de</dt><dd>${esc(p.Depende_de)}</dd><dt>Agrupamientos</dt><dd>${esc([].concat(p.Agrupamientos||[]).filter(x=>x!=="L").join(", "))}</dd></dl>`],
  ["mision","Misión del puesto",p=>`<div class="txt">${esc(p.Mision)}</div>`],
@@ -167,6 +169,7 @@ function header(){
 function sec(a,i){
   const [k,ti,body]=a,s=R[k]||{},lock=!!P.Val_jefatura||!!P.Obs_enviadas;
   return `<section id="s_${k}" class="${s.v==="ok"?"okd":s.v==="ch"?"chd":""}"><h2><span class="n">${i+1}.</span>${esc(ti)}</h2>${body(P)}
+  ${RESP[k]?`<div class="rrhh"><b>Respuesta de Recursos Humanos</b>${RESP[k].sug?`<span class="was">Tu sugerencia: ${esc(RESP[k].sug)}</span>`:""}${esc(RESP[k].rr)}</div>`:""}
   <div class="rev"><span class="q">¿Este apartado está bien?</span>
    <button class="opt ok" data-k="${k}" data-v="ok" aria-pressed="${s.v==="ok"}" ${lock?"disabled":""} type="button">${OK}Está bien</button>
    <button class="opt ch" data-k="${k}" data-v="ch" aria-pressed="${s.v==="ch"}" ${lock?"disabled":""} type="button">${PEN}Sugerir un cambio</button>
@@ -225,8 +228,9 @@ async function cargar(pu){
   const ta=await hijos("Tareas",r.id);p.Tareas=ta?ta.sort((a,b)=>(a.Numero||0)-(b.Numero||0)).map(x=>x.Tarea+(x.Frecuencia?" ("+String(x.Frecuencia).toLowerCase()+")":"")):lines(r.Tareas_texto);
   const co=await hijos("Conocimientos",r.id);p.Conocimientos=co?co.map(x=>[x.Tipo,x.Conocimiento,x.Nivel_requerido]):lines(r.Normativa_texto).map(x=>["Normativa",x,""]).concat(lines(r.Sistemas_texto).map(x=>["Sistemas",x,""]));
   const cp=await hijos("Competencias",r.id);p.Competencias=cp?cp.map(x=>[x.Competencia_actitudinal,+x.Grado_1a4||0]):lines(r.Competencias_texto).map(x=>{const m=x.match(/(.*?)[\s:(-]*([1-4])\)?\s*$/);return m?[m[1],+m[2]]:[x,0]});
-  R={};try{const O=await grist.docApi.fetchTable("Observaciones_validacion");
-    for(let i=0;i<O.id.length;i++){if(O.Tipo_ficha[i]!=="Puesto"||O.Codigo[i]!==p.Codigo||(O.Unidad&&O.Unidad[i]!==p.Unidad)||O.Estado[i]==="Resuelta")continue;const a=AP.find(x=>x[1]===O.Apartado[i]);if(!a)continue;
+  R={};RESP={};try{const O=await grist.docApi.fetchTable("Observaciones_validacion");
+    for(let i=0;i<O.id.length;i++){if(O.Tipo_ficha[i]!=="Puesto"||O.Codigo[i]!==p.Codigo||(O.Unidad&&O.Unidad[i]!==p.Unidad))continue;
+      if(O.Estado[i]==="Resuelta"){const a=AP.find(x=>x[1]===O.Apartado[i]),rr=O.Respuesta_RRHH&&O.Respuesta_RRHH[i];if(a&&rr)RESP[a[0]]={sug:O.Comentario[i]||"",rr:String(rr)};continue}const a=AP.find(x=>x[1]===O.Apartado[i]);if(!a)continue;
       R[a[0]]=O.Respuesta[i]==="Está bien"?{v:"ok"}:{v:"ch",txt:O.Comentario[i]||""}}}catch(e){}
   P=p;render()}
 if(window.parent!==window){
