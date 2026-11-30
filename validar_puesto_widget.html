@@ -211,8 +211,12 @@ async function hijos(tabla,cod){try{const T=await grist.docApi.fetchTable(tabla)
   for(let i=0;i<n;i++){if(T.Puesto_tipo[i]!==cod)continue;const r={};for(const k in T)r[k]=nm(rf[k],T[k][i]);rows.push(r)}return rows}catch(e){return null}}
 const lines=s=>String(s||"").split(/\n+/).map(x=>x.replace(/^\s*[\d\-•.)]+\s*/,"").trim()).filter(Boolean);
 async function cargar(pu){
-  const ru=await refs("Puesto_en_unidad"),T=await grist.docApi.fetchTable("Puestos_tipo"),ix=T.id.indexOf(rid(pu.Puesto_tipo));
-  if(ix<0){$("t").textContent="Esta fila no tiene un puesto tipo asignado";return}
+  const ru=await refs("Puesto_en_unidad"),T=await grist.docApi.fetchTable("Puestos_tipo"),v0=rid(pu.Puesto_tipo);let ix=T.id.indexOf(v0);
+  if(ix<0&&v0!=null)ix=T.id.indexOf(+v0);
+  if(ix<0&&typeof v0==="string")ix=T.Puesto_tipo.indexOf(v0);
+  if(ix<0&&typeof v0==="string"&&T.Codigo)ix=T.Codigo.indexOf(v0);
+  if(ix<0){$("t").textContent="No encuentro el puesto tipo de esta fila";
+    $("cr").textContent="Dato técnico para Claude: "+JSON.stringify(pu.Puesto_tipo)+" · columnas: "+Object.keys(pu).join(", ");return}
   const r={};for(const k in T)r[k]=T[k][ix];
   const rf=await refs("Puestos_tipo"),g=k=>nm(rf[k],r[k]);
   const p={id:pu.id,Codigo:r.Codigo,Puesto_tipo:r.Puesto_tipo,Familia:g("Familia"),Nivel:g("Nivel"),Unidad:nm(ru.Unidad,pu.Unidad),Depende_de:g("Reporta_a"),
