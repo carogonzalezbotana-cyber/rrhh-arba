@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha de cargo jerárquico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE formal, sereno, institucional
+   IDEA la hoja oficial SSGyEP "Descripción y perfil del puesto", hecha editable
+   PICTURE la propia ficha: 15 apartados numerados, los fijos en gris con candado
+   COLOUR blanco, celeste bonaerense #009ccc como acento, grises de papel para lo fijo
+   TYPE Encode Sans; LAYOUT índice lateral + hoja centrada */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f4,#14191c);--sheet:light-dark(#fff,#1c2328);--ink:light-dark(#1d2a31,#e6edf0);
+--mute:light-dark(#5f6f78,#9aabb3);--line:light-dark(#dbe3e7,#2e3a41);--fix:light-dark(#f3f5f6,#232c32);
+--ac:light-dark(#007fa8,#4cc3eb);--acbg:light-dark(#e2f4fa,#123441);--ok:light-dark(#1f7a4a,#5fd39a);--okbg:light-dark(#e3f4ea,#173528);
+--warn:light-dark(#8a5a00,#f0c46a);--warnbg:light-dark(#fdf2dc,#3a2e14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Encode Sans",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--sheet);border-bottom:1px solid var(--line);padding:18px max(4vw,16px) 16px}
+.top .org{font-size:13px;color:var(--mute)}
+.top h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:4px 0 6px;font-weight:700;text-wrap:balance}
+.crumb{font-size:13px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--acbg);color:var(--ac)}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.meter i{display:block;width:140px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter b{display:block;height:100%;background:var(--ac);transition:width .4s}
+.btn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.sp{flex:1}
+.notice{margin:14px max(4vw,16px) 0;padding:12px 16px;border-radius:10px;font-size:14px;background:var(--okbg);color:var(--ok)}
+.notice.edit{background:var(--acbg);color:var(--ac)}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:22px max(4vw,16px) 60px;max-width:1240px;margin:0 auto}
+nav{position:sticky;top:16px;align-self:start;font-size:13.5px}
+nav a{display:flex;gap:8px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--sheet)}
+nav a span{color:var(--mute);width:1.6em;text-align:right;flex:none}
+nav a.e::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);margin:7px 0 0 auto;flex:none}
+nav a.e.done::after{background:var(--ok)}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 26px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:1px solid var(--line)}
+section{padding:22px 26px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+section:last-child{border-bottom:0}
+section.fx{background:var(--fix)}
+h2{display:flex;align-items:baseline;gap:10px;font-size:18px;margin:0 0 4px;font-weight:700}
+h2 .n{color:var(--ac);font-size:15px;flex:none}
+.tag{margin-left:auto;font-size:12px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tag.l{color:var(--ac)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.txt{white-space:pre-wrap}
+label.sub{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+textarea{width:100%;font:inherit;font-size:16px;line-height:1.55;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:none;overflow:hidden;min-height:46px}
+textarea:hover{border-color:var(--ac)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+table{width:100%;border-collapse:collapse}
+td{border-top:1px solid var(--line);padding:8px 0;vertical-align:top}
+td:first-child{width:34%;font-weight:600;padding-right:14px;padding-top:16px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;font-size:14.5px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:9px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s}
+.toast.on{opacity:1;transform:none}
+.demo{font-size:12.5px;color:var(--mute);padding:8px max(4vw,16px) 0}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none}}
+@media(max-width:600px){section{padding:18px 16px}.legend{padding:10px 16px}.two{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}td:first-child{width:40%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:#fff}nav,.btn,.meter,.legend,.notice,.demo,.toast{display:none!important}.wrap{display:block;padding:0}.sheet{border:0}section.fx{background:#fff}textarea{border:0;padding:0}.tag{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="org">Agencia de Recaudación de la Provincia de Buenos Aires · Descripción y perfil del puesto de trabajo</div>
+  <h1 id="t">Cargando…</h1>
+  <div class="crumb" id="cr"></div>
+  <div class="row">
+    <span class="badge" id="st"></span>
+    <span class="meter" id="mt"><i><b id="mb"></b></i><span id="ml"></span></span>
+    <span class="sp"></span>
+    <button class="btn" id="pr" type="button">Imprimir</button>
+    <button class="btn pri" id="send" type="button" hidden>Enviar a revisión de RRHH</button>
+  </div>
+</header>
+<div class="demo" id="demo" hidden>Vista de ejemplo con la ficha de Jefe/a del Departamento Relatoría II. Probá la edición:
+  <select id="dm" class="btn"><option>Aprobada DCAEP</option><option>En edición por la línea</option></select></div>
+<div class="notice" id="nt" hidden></div>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main class="sheet">
+    <div class="legend">
+      <span><i class="sw" style="background:var(--fix)"></i>Fijo · lo define RRHH</span>
+      <span><i class="sw" style="background:var(--sheet);border-color:var(--ac)"></i>Lo completa la línea</span>
+    </div>
+    <div id="body"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const DEMO={"Tipo_cargo":"Cargo","UnidadNombre":"Abrí esta vista desde Grist","Estado":"Aprobada DCAEP"};
+const LOCK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const PEN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const RESP=[["Resp_Procedimientos","Procedimientos"],["Resp_Documentacion","Documentación"],["Resp_Registros","Registros o Base de Datos"],["Resp_Informacion","Información Confidencial"],["Resp_Bienes","Bienes, dinero y/o equipamiento"],["Resp_Firmas","Firmas"],["Resp_Otros","Otros"]];
+// apartados: n, título, tipo (f=fijo, l=línea, m=compartido), campos
+const AP=[
+ [1,"Ubicación","f",[["Ubicacion",""]]],
+ [2,"Identificación","f",null],
+ [3,"Misión de la Agencia","f",[["Mision",""]]],
+ [4,"Acciones de la unidad","f",[["Acciones",""]]],
+ [5,"Objetivo del puesto","l",[["Objetivo",""]],"Para qué existe el puesto, en una o dos oraciones."],
+ [6,"Tareas del puesto","l",[["Tareas",""]],"Una tarea por línea, empezando con un verbo en infinitivo."],
+ [7,"Responsabilidades","l","resp","Detallá cada responsabilidad. Dejá en blanco las que no correspondan."],
+ [8,"Personas a cargo y estructuras dependientes","f",[["Personas_a_cargo","Personas a cargo"],["Estructuras_dependientes","Estructuras dependientes"]]],
+ [9,"Relaciones","l",[["Relaciones_internas","Internas"],["Relaciones_externas","Externas"]],null,true],
+ [10,"Requisitos excluyentes","m",[["Requisitos_excluyentes","Requisitos"],["Certificaciones","Certificaciones"]],"RRHH fija antigüedad y situación de revista; la línea propone formación y matrícula."],
+ [11,"Requisitos deseables","l",[["Requisitos_deseables",""]]],
+ [12,"Competencias técnico-profesionales","l",[["Competencias_tecnicas",""]],"Conocimientos específicos que requiere el puesto."],
+ [13,"Competencias de la función pública","f",[["Competencias_funcion_publica",""]]],
+ [14,"Competencias actitudinales","f",[["Competencias_actitudinales",""]]],
+ [15,"Observaciones","m",[["Observaciones",""]]]];
+const LINEA=AP.filter(a=>a[2]==="l");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rec=null,live=false,editable=false;
+
+function canEdit(r){return r.Estado==="En edición por la línea"||r.Estado==="Borrador RRHH"}
+function field(col,label,open,hint){
+  const v=rec[col]??"";
+  const lab=label?`<label class="sub" for="f_${col}">${esc(label)}</label>`:"";
+  if(open)return lab+`<textarea id="f_${col}" data-c="${col}" rows="2">${esc(v)}</textarea>`;
+  return (label?`<label class="sub">${esc(label)}</label>`:"")+`<div class="txt">${esc(v)||'<span style="color:var(--mute)">—</span>'}</div>`;
+}
+function done(a){
+  if(a[3]==="resp")return RESP.some(([c])=>String(rec[c]||"").trim());
+  return a[3].every(([c])=>String(rec[c]||"").trim());
+}
+function render(){
+  editable=canEdit(rec);
+  $("t").textContent=(rec.Tipo_cargo||"Cargo")+" · "+(rec.UnidadNombre||rec.Estructura||"");
+  $("cr").textContent=rec.Ubicacion||"";
+  const st=rec.Estado||"";
+  $("st").className="badge"+(st==="Aprobada DCAEP"?" ok":st==="Elevada a la DCAEP"||st==="Revisión RRHH"?" warn":"");
+  $("st").innerHTML=(editable?PEN:LOCK)+esc(st)+(rec.Version?" · versión "+esc(rec.Version):"");
+  const nt=$("nt");nt.hidden=false;nt.className="notice"+(editable?" edit":"");
+  nt.textContent=editable?"Podés editar los apartados en blanco. Los cambios se guardan solos al salir de cada campo."
+    :st==="Aprobada DCAEP"?"Ficha aprobada por la DCAEP. Está en solo lectura; para modificarla, RRHH debe reabrirla."
+    :"Ficha en revisión. Está en solo lectura hasta que RRHH la devuelva.";
+  $("send").hidden=!(live&&rec.Estado==="En edición por la línea");
+  let h="";
+  for(const a of AP){
+    const [n,ti,k,flds,hint,two]=a, open=editable&&k!=="f";
+    const tag=k==="f"?`<span class="tag">${LOCK}Fijo</span>`:k==="m"?`<span class="tag l">${PEN}RRHH y línea</span>`:`<span class="tag l">${PEN}Completa la línea</span>`;
+    h+=`<section id="a${n}" class="${k==="f"?"fx":""}"><h2><span class="n">${n}.</span>${esc(ti)}${tag}</h2>`;
+    if(hint&&open)h+=`<p class="hint">${esc(hint)}</p>`;
+    if(n===2)h+=`<dl class="kv"><dt>Estructura</dt><dd>${esc(rec.UnidadNombre||rec.Estructura)}</dd><dt>Denominación</dt><dd>${esc(rec.Denominacion)}</dd><dt>Escalafón</dt><dd>${esc(rec.Escalafon)}</dd><dt>Acto de creación</dt><dd>${esc(rec.Acto_creacion)}</dd></dl>`;
+    else if(flds==="resp")h+=`<table>${RESP.map(([c,l])=>`<tr><td>${esc(l)}</td><td>${field(c,"",open)}</td></tr>`).join("")}</table>`;
+    else h+=`<div class="${two?"two":""}">${flds.map(([c,l])=>`<div>${field(c,l,open)}</div>`).join("")}</div>`;
+    h+=`</section>`;
+  }
+  $("body").innerHTML=h;
+  $("nav").innerHTML=AP.map(a=>`<a href="#a${a[0]}" class="${a[2]!=="f"?"e"+(done(a)?" done":""):""}"><span>${a[0]}</span>${esc(a[1])}</a>`).join("");
+  const c=LINEA.filter(done).length;$("mb").style.width=(100*c/LINEA.length)+"%";$("ml").textContent=`${c} de ${LINEA.length} apartados de la línea completos`;
+  document.querySelectorAll("textarea").forEach(t=>{fit(t);t.addEventListener("input",()=>fit(t));t.addEventListener("change",()=>save(t.dataset.c,t.value))});
+}
+function fit(t){t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove("on"),2200)}
+async function save(c,v){
+  rec[c]=v;
+  if(live){try{await grist.selectedTable.update({id:rec.id,fields:{[c]:v}});toast("Guardado")}catch(e){toast("No se pudo guardar: no tenés permiso para este campo")}}
+  else toast("Guardado (vista de ejemplo)");
+  const c2=LINEA.filter(done).length;$("mb").style.width=(100*c2/LINEA.length)+"%";$("ml").textContent=`${c2} de ${LINEA.length} apartados de la línea completos`;
+  const ed=AP.filter(x=>x[2]!=="f");document.querySelectorAll("nav a.e").forEach((a,i)=>a.classList.toggle("done",done(ed[i])));
+}
+$("pr").addEventListener("click",()=>{try{window.print()}catch(e){toast("Imprimí desde Grist")}});
+$("send").addEventListener("click",async()=>{try{await grist.selectedTable.update({id:rec.id,fields:{Estado:"Revisión RRHH"}});toast("Enviada a RRHH")}catch(e){toast("No se pudo cambiar el estado")}});
+$("dm").addEventListener("change",e=>{rec.Estado=e.target.value;render()});
+function demo(){live=false;rec=Object.assign({},DEMO);$("demo").hidden=false;render()}
+if(window.parent!==window){
+  let o="";try{o=new URL(document.referrer).origin}catch(e){}
+  const s=document.createElement("script");s.src=(o?o:"https://docs.getgrist.com")+"/grist-plugin-api.js";
+  s.onload=()=>{live=true;grist.ready({requiredAccess:"full",allowSelectBy:false});
+    grist.onRecord(r=>{rec=r;rec.UnidadNombre=(r.Unidad&&r.Unidad.Nombre)||"";render()},{expandRefs:true});};
+  s.onerror=demo;document.head.appendChild(s);setTimeout(()=>{if(!rec)demo()},2500);
+}else demo();
+}
+</script>
+</body>
+</html>
