@@ -205,12 +205,13 @@ async function refs(tid){ // resuelve referencias: {colId: {id: texto}}
     try{const R2=await grist.docApi.fetchTable(m[2]);const key=vid&&R2[vid]?vid:Object.keys(R2).find(k=>k!=="id"&&k!=="manualSort");R2.id.forEach((id,j)=>map[id]=R2[key][j])}catch(e){}
     out[C.colId[i]]=map}
   return REF[tid]=out}
-const nm=(m,v)=>Array.isArray(v)?v.filter(x=>x!=="L").map(x=>m?.[x]??x):m&&v in m?m[v]:v;
+const rid=v=>v&&typeof v==="object"&&!Array.isArray(v)?(v.id??v.rowId??v[1]):v;
+const nm=(m,v)=>(v=rid(v),0)||Array.isArray(v)?v.filter(x=>x!=="L").map(x=>m?.[x]??x):m&&v in m?m[v]:v;
 async function hijos(tabla,cod){try{const T=await grist.docApi.fetchTable(tabla);const rf=await refs(tabla);const n=T.id.length,rows=[];
   for(let i=0;i<n;i++){if(T.Puesto_tipo[i]!==cod)continue;const r={};for(const k in T)r[k]=nm(rf[k],T[k][i]);rows.push(r)}return rows}catch(e){return null}}
 const lines=s=>String(s||"").split(/\n+/).map(x=>x.replace(/^\s*[\d\-•.)]+\s*/,"").trim()).filter(Boolean);
 async function cargar(pu){
-  const ru=await refs("Puesto_en_unidad"),T=await grist.docApi.fetchTable("Puestos_tipo"),ix=T.id.indexOf(pu.Puesto_tipo);
+  const ru=await refs("Puesto_en_unidad"),T=await grist.docApi.fetchTable("Puestos_tipo"),ix=T.id.indexOf(rid(pu.Puesto_tipo));
   if(ix<0){$("t").textContent="Esta fila no tiene un puesto tipo asignado";return}
   const r={};for(const k in T)r[k]=T[k][ix];
   const rf=await refs("Puestos_tipo"),g=k=>nm(rf[k],r[k]);
