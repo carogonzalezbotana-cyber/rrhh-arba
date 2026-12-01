@@ -73,6 +73,15 @@ td:first-child{width:34%;font-weight:600;padding-right:14px;padding-top:16px}
 .dlg[hidden]{display:none}
 .dlg .box{background:var(--sheet);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:460px;width:100%;box-shadow:0 10px 40px rgb(0 0 0/.25)}
 .dlg h3{margin:0 0 8px;font-size:18px}.dlg p{margin:0 0 6px}
+.com{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.cbtn{font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);background:none;border:0;padding:6px 0;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.cbtn.pend{color:var(--warn)}.cbtn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.cm{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;font-size:14.5px}
+section.fx .cm{background:var(--sheet)}
+.cm.done{opacity:.75}
+.cmh{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-bottom:4px}.cmh b{color:var(--ink)}
+.cmh .ok{color:var(--ok);font-weight:600}
+.cm .rr{margin-top:6px;padding:6px 10px;border-radius:6px;background:var(--acbg);font-size:14px}
 .demo{font-size:12.5px;color:var(--mute);padding:8px max(4vw,16px) 0}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none}}
 @media(max-width:600px){section{padding:18px 16px}.legend{padding:10px 16px}.two{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}td:first-child{width:40%}}
@@ -149,6 +158,18 @@ function done(a){
   if(a[3]==="resp")return RESP.some(([c])=>String(rec[c]||"").trim());
   return a[3].every(([c])=>String(rec[c]||"").trim());
 }
+let COM=[],OPEN={};
+const fmt=v=>{if(v==null||v==="")return "";const d=typeof v==="number"?new Date(v*1000):new Date(v);return isNaN(d)?"":d.toLocaleString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+const CHAT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+function comBlock(n,ti){
+  const L=COM.filter(c=>c.ap===ti),pend=L.filter(c=>c.estado!=="Resuelta").length,open=OPEN[n];
+  let h=`<div class="com"><button class="cbtn${pend?" pend":""}" data-tog="${n}" type="button" aria-expanded="${!!open}">${CHAT} Comentarios${L.length?` (${L.length})`:""}${pend?` · ${pend} pendiente${pend>1?"s":""}`:""}</button>`;
+  if(open){h+=L.map(c=>`<div class="cm${c.estado==="Resuelta"?" done":""}"><div class="cmh"><b>${esc(c.autor||"Sin nombre")}</b><span>${esc(fmt(c.fecha))}</span>${c.estado==="Resuelta"?`<span class="ok">Resuelto</span>`:""}</div><div class="txt">${esc(c.txt)}</div>${c.rr?`<div class="rr"><b>Respuesta de RRHH:</b> ${esc(c.rr)}</div>`:""}</div>`).join("")||`<p class="hint">Todavía no hay comentarios en este apartado.</p>`;
+    h+=live||!rec.id?`<label class="sub" for="nc_${n}">Nuevo comentario</label><textarea id="nc_${n}" rows="2" placeholder="Escribí tu comentario u observación sobre este apartado"></textarea><div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn pri" data-add="${n}" data-ap="${esc(ti)}" type="button">Agregar comentario</button></div>`:"";}
+  return h+`</div>`}
+async function loadCom(){COM=[];if(!live)return;try{const O=await grist.docApi.fetchTable("Observaciones_validacion");
+  for(let i=0;i<O.id.length;i++){if(O.Tipo_ficha[i]!=="Cargo"||O.Codigo[i]!==rec.Codigo)continue;
+    COM.push({ap:O.Apartado[i],txt:O.Comentario[i]||"",estado:O.Estado[i],rr:O.Respuesta_RRHH?O.Respuesta_RRHH[i]:"",autor:O.Creado_por?O.Creado_por[i]:"",fecha:O.Creado_el?O.Creado_el[i]:null})}}catch(e){}}
 function render(){
   editable=canEdit(rec);
   $("t").textContent=(rec.Tipo_cargo||"Cargo")+" · "+(rec.UnidadNombre||rec.Estructura||"");
@@ -170,16 +191,24 @@ function render(){
     if(n===2)h+=`<dl class="kv"><dt>Estructura</dt><dd>${esc(rec.UnidadNombre||rec.Estructura)}</dd><dt>Denominación</dt><dd>${esc(rec.Denominacion)}</dd><dt>Escalafón</dt><dd>${esc(rec.Escalafon)}</dd><dt>Acto de creación</dt><dd>${esc(rec.Acto_creacion)}</dd></dl>`;
     else if(flds==="resp")h+=`<table>${RESP.map(([c,l])=>`<tr><td>${esc(l)}</td><td>${field(c,"",open)}</td></tr>`).join("")}</table>`;
     else h+=`<div class="${two?"two":""}">${flds.map(([c,l])=>`<div>${field(c,l,open)}</div>`).join("")}</div>`;
+    h+=comBlock(n,ti);
     h+=`</section>`;
   }
   $("lg1").innerHTML=LOCK+" Fondo gris: fijo, lo define RRHH";$("lg2").innerHTML=PEN+" Fondo blanco: lo completa la línea";
   $("body").innerHTML=h;
+  $("body").querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{OPEN[b.dataset.tog]=!OPEN[b.dataset.tog];keep(()=>render())});
+  $("body").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addCom(b.dataset.add,b.dataset.ap));
   $("nav").innerHTML=AP.map(a=>`<a href="#a${a[0]}" class="${a[2]!=="f"?"e"+(done(a)?" done":""):""}"><span>${a[0]}</span>${esc(a[1])}</a>`).join("");
   const c=LINEA.filter(done).length;$("mb").style.width=(100*c/LINEA.length)+"%";$("ml").textContent=`${c} de ${LINEA.length} apartados de la línea completos`;
   document.querySelectorAll("textarea").forEach(t=>{fit(t);t.addEventListener("input",()=>fit(t));t.addEventListener("change",()=>save(t.dataset.c,t.value))});
 }
 function fit(t){t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove("on"),2200)}
+function keep(f){const y=window.scrollY;f();window.scrollTo(0,y)}
+async function addCom(n,ap){const ta=$("nc_"+n),v=ta.value.trim();if(!v){toast("Escribí el comentario");return}
+  if(!live){COM.push({ap,txt:v,estado:"Pendiente",autor:"Vos (vista de ejemplo)",fecha:Date.now()/1000});keep(render);toast("Comentario agregado (vista de ejemplo)");return}
+  try{await grist.docApi.applyUserActions([["AddRecord","Observaciones_validacion",null,{Tipo_ficha:"Cargo",Codigo:rec.Codigo,Unidad:rec.UnidadNombre||"",Apartado:ap,Respuesta:"Comentario",Comentario:v,Estado:"Pendiente"}]]);
+    await loadCom();keep(render);toast("Comentario agregado")}catch(e){toast("No se pudo guardar el comentario")}}
 async function save(c,v){
   rec[c]=v;
   if(live){try{await grist.selectedTable.update({id:rec.id,fields:{[c]:v}});toast("Guardado")}catch(e){toast("No se pudo guardar: no tenés permiso para este campo")}}
@@ -210,7 +239,7 @@ if(window.parent!==window){
       const unidad=async u=>{if(u&&typeof u==="object")return u.Nombre||"";if(!u)return "";
         if(!UN){try{const t=await grist.docApi.fetchTable("Unidades");UN={};t.id.forEach((id,i)=>UN[id]=t.Nombre[i])}catch(e){UN={}}}
         return UN[u]||""};
-      grist.onRecord(async r=>{if(!r)return;rec=r;rec.UnidadNombre=r.Unidad_nombre||await unidad(r.Unidad);render()});};
+      grist.onRecord(async r=>{if(!r)return;const same=rec&&rec.id===r.id;rec=r;if(!same)OPEN={};rec.UnidadNombre=r.Unidad_nombre||await unidad(r.Unidad);await loadCom();render()});};
     s.onerror=()=>load(i+1);document.head.appendChild(s)};
   load(0);
 }else demo();
