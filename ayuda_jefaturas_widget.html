@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ayuda · Manual de Puestos</title>
+<style>
+/* Ayuda para jefaturas, mismo formato que la Ayuda de Capacitación:
+   barra azul con buscador, pestañas, índice "En esta pestaña" y contenido */
+:root{--nav:#1d3557;--nav2:#2b4a73;--ink:#1f2933;--mute:#5b6b7a;--line:#dfe5ea;--bg:#f4f6f8;--card:#fff;--ac:#2a6fb0;--acbg:#e6f0fa;--ok:#1f7a4a;--okbg:#e3f4ea;--warn:#8a5a00;--warnbg:#fdf2dc;--fix:#f1f3f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bar{background:var(--nav);color:#fff;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 22px}
+.bar h1{margin:0;font-size:22px;font-weight:700;display:flex;gap:10px;align-items:center;flex:1 1 300px}
+.bar h1 .q{color:#ff6b6b;font-size:22px}
+.bar input{flex:0 1 380px;width:100%;font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:0;color:var(--ink)}
+.bar input:focus-visible{outline:3px solid #9cc3ea}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--card)}
+.tab{font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--nav);border-color:var(--nav);color:#fff}
+.tab:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;padding:20px 22px 48px;max-width:1240px}
+.idx{position:sticky;top:12px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.idx h2{margin:0 0 8px;font-size:12.5px;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.idx a{display:block;padding:5px 0;color:var(--ac);text-decoration:none}
+.idx a:hover{text-decoration:underline}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 30px 26px}
+section{padding:18px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+section:last-child{border-bottom:0}
+section h2{font-size:21px;margin:0 0 10px}
+h3{font-size:17px;color:var(--ac);margin:18px 0 8px}
+p{margin:0 0 10px}
+ol,ul{margin:0 0 12px;padding-left:22px}li{margin:3px 0}
+table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
+th{text-align:left;font-weight:700;padding:8px 12px;border-bottom:2px solid var(--line);background:#fafbfc}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tip,.ojo{padding:10px 14px;border-radius:8px;margin:8px 0 14px;font-size:14.5px}
+.tip{background:var(--acbg)}.ojo{background:var(--warnbg)}
+.tip b,.ojo b{display:block}
+.k{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--fix);border:1px solid var(--line);font-size:13.5px;font-weight:600;white-space:nowrap}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-b{background:var(--fix)}.p-w{background:var(--warnbg);color:var(--warn)}.p-o{background:var(--okbg);color:var(--ok)}.p-a{background:var(--acbg);color:var(--ac)}
+mark{background:#fff1a8;padding:0 1px}
+.res a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.res a b{color:var(--ac)}.res small{display:block;color:var(--mute)}
+.empty{color:var(--mute);padding:18px 0}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.idx{position:static}main{padding:4px 18px 20px}}
+@media print{.bar input,.tabs,.idx{display:none}.wrap{display:block}}
+</style>
+</head>
+<body>
+<div class="bar"><h1><span class="q" aria-hidden="true">?</span>Ayuda · Manual de Puestos</h1>
+<input id="q" type="search" placeholder="Buscar en la ayuda…" aria-label="Buscar en la ayuda"></div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="wrap"><aside class="idx"><h2 id="ih">EN ESTA PESTAÑA</h2><div id="idx"></div></aside><main id="main"></main></div>
+<script>
+{
+const T=[
+{t:"Primeros pasos",s:[
+["antes","Antes de empezar",`<p>El <b>Manual de Puestos</b> describe qué hace cada puesto de la Agencia y qué se necesita para ocuparlo. <b>Recursos Humanos</b> arma los puestos; cada <b>jefatura</b> los revisa y valida para su unidad. Todo se hace en Grist: no se intercambian archivos por correo y siempre hay una sola versión, la última.</p>
+<table><tr><th>Qué te toca</th><th>Dónde</th></tr>
+<tr><td>Revisar y validar los puestos no jerárquicos de tu unidad</td><td>Página <span class="k">Validar puestos</span></td></tr>
+<tr><td>Completar la ficha de un cargo jerárquico (Jefe/a de Departamento o Subgerente/a), cuando RRHH te lo pida</td><td>Página <span class="k">Cargos jerárquicos</span></td></tr>
+<tr><td>Confirmar qué personas ocupan cada puesto</td><td>Página <span class="k">Validación por Unidad</span></td></tr></table>`],
+["ingresar","Cómo ingresar",`<ol><li>Entrá a <b>grist.arba.gov.ar</b> con tu correo institucional.</li><li>Abrí el documento <b>Manual de Puestos ARBA</b>, en la lista de documentos compartidos con vos.</li><li>Usá el menú de páginas de la izquierda.</li></ol>
+<div class="tip"><b>Solo ves lo tuyo</b>Grist te muestra únicamente los puestos y las personas de las unidades a tu cargo.</div>`],
+["guardar","Cómo se guarda lo que hacés",`<p>No hay botón de guardar. Cada respuesta o texto se guarda solo en el momento en que lo marcás o pasás al siguiente cuadro. Aparece un aviso <b>Guardado</b> abajo a la derecha.</p>
+<p>Podés cerrar y volver más tarde: lo que ya revisaste queda marcado.</p>`],
+["pantalla","Cómo se lee la pantalla",`<p>Las páginas de trabajo tienen dos partes:</p>
+<table><tr><th>Lado</th><th>Qué muestra</th></tr>
+<tr><td>Izquierda</td><td>La lista de puestos o cargos, con su estado</td></tr>
+<tr><td>Derecha</td><td>La ficha completa del que elegiste en la lista</td></tr></table>
+<p>Hacé clic en una fila de la lista para abrir su ficha.</p>`]]},
+{t:"Validar puestos",s:[
+["que","Qué revisás",`<p>En los puestos no jerárquicos tu tarea es leer cada puesto y confirmar que describe bien el trabajo de tu unidad, o sugerir qué cambiarías. <b>No hace falta que corrijas el texto</b>: Recursos Humanos incorpora los cambios.</p>
+<p>La ficha tiene 7 apartados: Datos del puesto, Misión, Tareas principales, Conocimientos, Competencias, Requisitos y Condiciones de trabajo.</p>
+<div class="tip"><b>Un puesto, varias unidades</b>Un mismo puesto tipo puede estar en varias unidades. Vos lo validás para tu unidad; otra jefatura valida el suyo por separado.</div>`],
+["pasos","Paso a paso",`<ol><li>Andá a la página <span class="k">Validar puestos</span> y hacé clic en un puesto de la lista.</li>
+<li>Leé el primer apartado y elegí al pie:<ul><li><b>Está bien</b>: describe bien el puesto.</li><li><b>Sugerir un cambio</b>: se abre un cuadro. Escribí qué agregarías, quitarías o redactarías distinto y tocá <b>Guardar sugerencia</b>.</li></ul></li>
+<li>Repetí con cada apartado. La barra de arriba muestra cuántos revisaste y el índice de la izquierda los marca: <span class="pill p-o">verde</span> está bien, <span class="pill p-w">naranja</span> tiene sugerencia.</li>
+<li>Al final de la página tocá <b>Validar puesto</b> o <b>Enviar observaciones a RRHH</b> (ver abajo).</li></ol>
+<p>Mientras no envíes ni valides, podés cambiar una respuesta: tocá la otra opción o <b>Editar</b> en tu sugerencia.</p>`],
+["comp","Competencias y grados",`<p>Cada puesto tiene entre 4 y 5 competencias de un catálogo común. El grado indica el dominio esperado, de 1 (inicial) a 4 (experto), y se muestra con puntos:</p>
+<p><span style="color:var(--ac);letter-spacing:3px">●●●○</span> = grado 3 de 4.</p>
+<p>Si te parece que una competencia o su grado no corresponden, sugerilo en ese apartado.</p>`],
+["sugerir","Cómo escribir una buena sugerencia",`<ul><li>Decí qué cambiarías y por qué, en una o dos oraciones.</li><li>Si es una tarea, escribila como la pondrías: empezando con un verbo. Ej.: <i>Agregar: Administrar la plataforma virtual de capacitación.</i></li><li>Si algo sobra, indicá cuál: <i>Quitar la tarea 4, la hace el Líder de Capacitación.</i></li></ul>`],
+["final","Validar o enviar observaciones",`<table><tr><th>Si…</th><th>El botón dice</th><th>Qué pasa</th></tr>
+<tr><td>Todos los apartados están bien</td><td><b>Validar puesto</b></td><td>El puesto queda <span class="pill p-o">Validado Jefatura</span> y sigue a la Subgerencia</td></tr>
+<tr><td>Dejaste alguna sugerencia</td><td><b>Enviar observaciones a RRHH</b></td><td>El puesto queda <span class="pill p-w">Con observaciones</span> y se bloquea hasta que RRHH las resuelva</td></tr></table>
+<div class="ojo"><b>Importante</b>Un puesto con observaciones no queda validado. Se valida cuando las observaciones están resueltas.</div>`]]},
+{t:"Después de enviar",s:[
+["circuito","Qué pasa con tus observaciones",`<p>Al enviarlas vas a ver este mensaje: <i>"Recursos Humanos analizará las observaciones. Ante cualquier duda, nos contactaremos. Resuelto, avanzaremos con la habilitación para su validación."</i></p>
+<ol><li>RRHH analiza cada sugerencia y la incorpora o la desestima.</li><li>RRHH te habilita el puesto de nuevo y te avisa.</li><li>Entrás otra vez: los apartados que estaban bien siguen marcados. En los que tenían sugerencia vas a ver un recuadro <b>Respuesta de Recursos Humanos</b> con lo que se decidió.</li><li>Revisás esos apartados y validás.</li></ol>`],
+["estados","Estados del puesto",`<table><tr><th>Estado</th><th>Qué significa</th></tr>
+<tr><td><span class="pill p-b">Borrador</span></td><td>Pendiente de tu revisión</td></tr>
+<tr><td><span class="pill p-w">Con observaciones</span></td><td>Enviaste sugerencias; RRHH las está analizando</td></tr>
+<tr><td><span class="pill p-o">Validado Jefatura</span></td><td>Lo validaste; sigue la Subgerencia</td></tr>
+<tr><td><span class="pill p-o">Validado Subgerencia</span></td><td>Sigue la Gerencia</td></tr>
+<tr><td><span class="pill p-a">Aprobado Gerencia</span></td><td>Puesto aprobado; solo RRHH lo puede reabrir</td></tr></table>`],
+["sub","Si sos Subgerente/a o Gerente/a",`<p>Validás después de la jefatura, en la página <span class="k">Validación por Unidad</span>: elegí el puesto y tildá la casilla de tu rol. Solo se puede tildar si el nivel anterior ya validó.</p>`]]},
+{t:"Cargos jerárquicos",s:[
+["ficha","La ficha del cargo",`<p>Las fichas de <b>Jefe/a de Departamento</b> y <b>Subgerente/a</b> siguen el formato oficial del Decreto 24/24, con 15 apartados. Acá sí escribís directamente en la ficha, pero solo en los apartados que le corresponden a tu área. RRHH te avisa cuando una ficha está lista para completar.</p>`],
+["quien","Quién completa cada apartado",`<table><tr><th>Apartado</th><th>Quién</th></tr>
+<tr><td>1 Ubicación · 2 Identificación · 3 Misión · 4 Acciones de la unidad · 13 Competencias de la función pública · 14 Competencias actitudinales</td><td><span class="pill p-b">Fijo · RRHH</span> fondo gris con candado, no se modifica</td></tr>
+<tr><td>8 Personas a cargo y estructuras dependientes</td><td><span class="pill p-b">RRHH</span></td></tr>
+<tr><td>10 Requisitos excluyentes · 15 Observaciones</td><td><span class="pill p-a">RRHH y línea</span> RRHH fija antigüedad, situación de revista y textos obligatorios; vos indicás título o formación y matrícula</td></tr>
+<tr><td>5 Objetivo · 6 Tareas · 7 Responsabilidades · 9 Relaciones · 11 Requisitos deseables · 12 Competencias técnico-profesionales</td><td><span class="pill p-a">Línea</span> fondo blanco con lápiz</td></tr></table>`],
+["completar","Paso a paso",`<ol><li>Andá a la página <span class="k">Cargos jerárquicos</span> y elegí el cargo.</li><li>Leé el recuadro <b>Cómo completar esta ficha</b>.</li><li>Completá los apartados con lápiz. Cada uno trae una ayuda con un ejemplo.</li><li>En <b>Tareas</b>, escribí una tarea por renglón, empezando con un verbo en infinitivo.</li><li>En <b>Responsabilidades</b>, completá las casillas que correspondan y dejá en blanco las que no.</li><li>Cuando termines, tocá <b>Enviar a revisión de RRHH</b>, arriba a la derecha. Si falta algún apartado, la ficha te avisa cuáles.</li></ol>`],
+["estadosj","Estados de la ficha",`<table><tr><th>Estado</th><th>¿Podés editar?</th></tr>
+<tr><td><span class="pill p-a">En edición por la línea</span></td><td>Sí, los apartados de la línea</td></tr>
+<tr><td><span class="pill p-w">Revisión RRHH</span></td><td>No; RRHH la revisa y puede devolvértela</td></tr>
+<tr><td><span class="pill p-w">Elevada a la DCAEP</span></td><td>No</td></tr>
+<tr><td><span class="pill p-o">Aprobada DCAEP</span></td><td>No. Si hace falta un cambio, pedíselo a RRHH</td></tr></table>`]]},
+{t:"Preguntas frecuentes",s:[
+["faq","Preguntas frecuentes",`<table><tr><th>Situación</th><th>Qué hacer</th></tr>
+<tr><td>No veo ningún puesto</td><td>Avisá a RRHH: tu usuario tiene que estar cargado como responsable de la unidad.</td></tr>
+<tr><td>Falta un puesto de mi unidad</td><td>Avisá a RRHH. Los puestos nuevos los crea RRHH, para evitar duplicados.</td></tr>
+<tr><td>La ficha dice "Esperando datos de Grist"</td><td>Hacé clic en una fila de la lista. Si sigue igual, recargá la página.</td></tr>
+<tr><td>Ya validé o envié y me equivoqué</td><td>Pedile a RRHH que te habilite el puesto de nuevo.</td></tr>
+<tr><td>Una persona figura en una unidad equivocada</td><td>Avisá a RRHH: la unidad de las personas la corrige RRHH.</td></tr>
+<tr><td>No puedo escribir en un apartado de un cargo jerárquico</td><td>Es un apartado fijo, o la ficha no está "En edición por la línea".</td></tr></table>
+<p><b>Consultas:</b> Subgerencia de Desarrollo del Capital Humano.</p>`]]}];
+const $=id=>document.getElementById(id);
+let cur=0;
+function show(i,hash){cur=i;
+  $("tabs").innerHTML=T.map((x,j)=>`<button class="tab" role="tab" aria-selected="${j===i}" data-i="${j}" type="button">${x.t}</button>`).join("");
+  $("ih").textContent="EN ESTA PESTAÑA";
+  $("idx").innerHTML=T[i].s.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("");
+  $("main").innerHTML=T[i].s.map(s=>`<section id="${s[0]}"><h2>${s[1]}</h2>${s[2]}</section>`).join("");
+  if(hash){const e=document.getElementById(hash);e&&e.scrollIntoView()}else window.scrollTo(0,0)}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){$("q").value="";show(+b.dataset.i)}});
+$("idx").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const h=a.getAttribute("href").slice(1);
+  if(a.dataset.t!=null){$("q").value="";show(+a.dataset.t,h)}else document.getElementById(h)?.scrollIntoView({behavior:"smooth"})});
+const plain=h=>h.replace(/<[^>]+>/g," ").replace(/\s+/g," ");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+$("q").addEventListener("input",()=>{const q=norm($("q").value.trim());if(!q){show(cur);return}
+  const hits=[];T.forEach((x,i)=>x.s.forEach(s=>{const txt=plain(s[2]),n=norm(s[1]+" "+txt),k=n.indexOf(q);if(k>=0){const off=Math.max(0,k-(s[1].length+1)-40);hits.push([i,s,txt.slice(off,off+140)])}}));
+  $("tabs").querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected","false"));
+  $("ih").textContent="RESULTADOS";$("idx").innerHTML=hits.length?hits.map(h=>`<a href="#${h[1][0]}" data-t="${h[0]}">${h[1][1]}</a>`).join(""):"";
+  $("main").innerHTML=hits.length?`<section><h2>${hits.length} resultado(s)</h2><div class="res">${hits.map(h=>`<a href="#${h[1][0]}" data-t="${h[0]}"><b>${h[1][1]}</b><small>${T[h[0]].t} · …${h[2]}…</small></a>`).join("")}</div></section>`:`<p class="empty">No hay resultados. Probá con otra palabra.</p>`});
+$("main").addEventListener("click",e=>{const a=e.target.closest("a[data-t]");if(!a)return;e.preventDefault();$("q").value="";show(+a.dataset.t,a.getAttribute("href").slice(1))});
+show(0);
+if(window.parent!==window){let o="";try{o=new URL(document.referrer).origin}catch(e){}
+  const s=document.createElement("script");s.src=(o||"https://docs.getgrist.com")+"/grist-plugin-api.js";s.onload=()=>{try{grist.ready({requiredAccess:"none"})}catch(e){}};document.head.appendChild(s)}
+}
+</script>
+</body>
+</html>
